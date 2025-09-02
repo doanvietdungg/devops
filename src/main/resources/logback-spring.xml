@@ -1,0 +1,55 @@
+<configuration>
+  <springProperty scope="context" name="LOGSTASH_HOST" source="LOGSTASH_HOST" defaultValue="localhost" />
+  <springProperty scope="context" name="LOGSTASH_PORT" source="LOGSTASH_PORT" defaultValue="5000" />
+
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <appender name="LOGSTASH" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
+    <destination>${LOGSTASH_HOST}:${LOGSTASH_PORT}</destination>
+    <encoder>
+      <pattern>%msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <appender name="Sentry" class="io.sentry.logback.SentryAppender">
+    <options>
+      <!-- NOTE: Replace the test DSN below with YOUR OWN DSN to see the events from this app in your Sentry project/dashboard -->
+      <dsn>http://5b139ac72a534fe693de548956ea69a9@localhost:9000/2</dsn>
+      <logs>
+        <enabled>true</enabled>
+      </logs>
+    </options>
+    <!-- Demonstrates how to modify the minimum values -->
+    <!-- Default for Events is ERROR -->
+    <minimumEventLevel>ERROR</minimumEventLevel>
+    <!-- Default for Breadcrumbs is INFO -->
+    <minimumBreadcrumbLevel>ERROR</minimumBreadcrumbLevel>
+    <!-- Default for Log Events is INFO -->
+    <minimumLevel>ERROR</minimumLevel>
+  </appender>
+
+
+  <root level="INFO">
+    <appender-ref ref="CONSOLE"/>
+    <appender-ref ref="LOGSTASH"/>
+    <appender-ref ref="Sentry"/>
+  </root>
+
+  <root level="ERROR">
+    <appender-ref ref="CONSOLE"/>
+    <appender-ref ref="LOGSTASH"/>
+    <appender-ref ref="Sentry" />
+  </root>
+
+  <springProfile name="dev">
+    <root level="INFO">
+      <appender-ref ref="Sentry" />
+      <!--            <appender-ref ref="Sentry" />-->
+    </root>
+    <!--        <logger name="org.springframework.security.oauth2.jwt.NimbusJwtDecoder" level="TRACE"/>-->
+  </springProfile>
+</configuration>
